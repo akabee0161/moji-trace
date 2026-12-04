@@ -1,10 +1,239 @@
-/* このゲームの遊びの見た目。共通の見た目（タイトル画面・⏏・？・はねる動き）は src/common/common.css */
+/* もじなぞりの遊びの見た目。横向きのスマホ・タブレット・PC が主。共通の見た目（タイトル画面・⏏・？・点・はねる／揺れる動き）は src/common/common.css */
 
+:root {
+  /* 押せない絵の枠。なぞる枠（白）と見分けるための色（共通の --accent の緑とは別） */
+  --prompt-frame: #3b6fc4;
+  /* お手本の薄い字・なぞった跡と完成した字・書き始めの印 */
+  --model: #d9d3c4;
+  --ink: #3b2f1e;
+  --trail: #2e9e6a;
+  --mark: #e0662b;
+  --reply-size: clamp(56px, 13vmin, 88px);
+}
+
+/* 上の段（🔊）・真ん中の段（絵となぞる枠）・下の段（点の並び）。左右の ⏏・？ は共通の見た目で角に置く */
 .play-screen {
   position: relative;
   height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  row-gap: clamp(6px, 2vmin, 20px);
   padding-block: max(12px, env(safe-area-inset-top, 0px))
     max(12px, env(safe-area-inset-bottom, 0px));
   padding-left: max(12px, env(safe-area-inset-left, 0px));
   padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+
+.play-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* ⏏・？（56px）と同じ高さの段にして、枠と重ならないようにする */
+  min-height: max(56px, var(--reply-size));
+}
+
+.replay {
+  flex: none;
+  width: var(--reply-size);
+  height: var(--reply-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: clamp(1.6rem, 6vmin, 2.6rem);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.18);
+}
+
+.replay:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.18);
+}
+
+.replay:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* 左に絵、右になぞる枠（縦向きは、上に絵、下に枠）。なぞる間にページが動かないよう、touch-action: none
+   （共通の body は manipulation で、指を動かすとスクロールや pointercancel になるため） */
+.stage {
+  --gap: clamp(12px, 4vmin, 40px);
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  column-gap: var(--gap);
+  touch-action: none;
+}
+
+@media (orientation: portrait) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.6fr);
+    row-gap: var(--gap);
+  }
+}
+
+/* 絵（押せない）は、段の中で最も大きい正方形。色の違う枠で囲み、ボタンの見た目は付けない */
+.prompt,
+.trace-pad {
+  container-type: size;
+  display: grid;
+  place-content: center;
+  min-height: 0;
+}
+
+.prompt-picture,
+.trace-box {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  border-radius: clamp(16px, 4vmin, 32px);
+  background: #ffffff;
+}
+
+.prompt-picture {
+  border: clamp(4px, 1vmin, 8px) solid var(--prompt-frame);
+  pointer-events: none;
+}
+
+.trace-box {
+  box-shadow: 0 5px 0 rgb(0 0 0 / 0.12);
+}
+
+/* cqw・cqh を知らないブラウザ（iOS 15 以前の Safari など）では width が無効になり、0×0 になる。そのときだけ画面の大きさから決める */
+@supports not (width: 1cqw) {
+  .prompt-picture,
+  .trace-box {
+    width: 38vmin;
+    height: 38vmin;
+  }
+}
+
+.prompt-picture img {
+  position: absolute;
+  inset: clamp(4px, 1.2vmin, 12px);
+  width: calc(100% - 2 * clamp(4px, 1.2vmin, 12px));
+  height: calc(100% - 2 * clamp(4px, 1.2vmin, 12px));
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* ---- なぞる字 ---- */
+
+.trace-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* 枠の外へはみ出した跡も見せる */
+  overflow: visible;
+  /* 指が SVG の中の線に取られないように（受けるのは .stage） */
+  pointer-events: none;
+}
+
+.model,
+.trail,
+.trail-ghost {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* お手本の薄い字。太さは枠（109）の 8% ほど */
+.model {
+  stroke: var(--model);
+  stroke-width: 8.7;
+  transition: stroke 0.15s;
+}
+
+.model.done {
+  stroke: var(--ink);
+}
+
+.trail {
+  stroke: var(--trail);
+  stroke-width: 6;
+  stroke-opacity: 0.85;
+}
+
+.trail-ghost {
+  stroke: var(--trail);
+  stroke-width: 6;
+  stroke-opacity: 0.85;
+  animation: trail-fade 0.35s ease-out forwards;
+}
+
+@keyframes trail-fade {
+  to {
+    stroke-opacity: 0;
+  }
+}
+
+/* 書き始めの印: 大きな丸（番号）と、進む向きの矢印。揺れるのは .guide（共通の .wiggle は px で動く。この枠は
+   109 の単位なので、動きを小さくする） */
+.guide-circle {
+  fill: var(--mark);
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+
+.guide-arrow {
+  fill: var(--mark);
+  stroke: #ffffff;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.guide-number {
+  fill: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Noto Sans JP", system-ui,
+    sans-serif;
+}
+
+.guide.wiggle {
+  animation: guide-wiggle 0.4s ease-in-out;
+}
+
+@keyframes guide-wiggle {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  17%,
+  50%,
+  83% {
+    transform: translateX(-2.5px);
+  }
+  33%,
+  67% {
+    transform: translateX(2.5px);
+  }
+}
+
+/* 完成: 全部の画が濃い色になって、枠がはねる（はねる動きは共通の .bounce） */
+.trace-box.complete .model {
+  stroke: var(--ink);
+}
+
+.play-bottom {
+  display: flex;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay:active {
+    transform: none;
+  }
+  .guide.wiggle {
+    animation: none;
+    opacity: 0.7;
+  }
+  .trail-ghost {
+    animation: none;
+    stroke-opacity: 0;
+  }
 }
