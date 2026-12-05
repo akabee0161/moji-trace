@@ -277,6 +277,26 @@ describe('startGame', () => {
     expect(doneCount()).toBe(1);
   });
 
+  it('starts the trace from the point where a finger that began outside the box enters it', () => {
+    const points = (strokesOf()[0] as Stroke).points;
+    const outside: Point = { x: -40, y: 50 }; // 枠の左の外（絵の上など）
+    pointer('pointerdown', box(), outside);
+    pointer('pointermove', box(), { x: -20, y: 50 });
+    for (let i = 0; i < points.length; i += 4) pointer('pointermove', box(), points[i] as Point);
+    pointer('pointerup', box(), points.at(-1) as Point);
+    expect(doneCount()).toBe(1);
+  });
+
+  it('does nothing for a finger that stays outside the box', () => {
+    pointer('pointerdown', box(), { x: -40, y: 50 });
+    pointer('pointermove', box(), { x: -30, y: 60 });
+    pointer('pointerup', box(), { x: -30, y: 60 });
+    expect(doneCount()).toBe(0);
+    expect(root.querySelector('.trail')?.getAttribute('points') ?? '').toBe('');
+    expect(guide().classList.contains('wiggle')).toBe(false);
+    expect(root.querySelectorAll('.trail-ghost')).toHaveLength(0);
+  });
+
   it('says the letter and the name only once even with taps and a second finger right after the last stroke', async () => {
     const strokes = strokesOf();
     for (let i = 0; i < strokes.length; i++) swipe(box(), (strokes[i] as Stroke).points);

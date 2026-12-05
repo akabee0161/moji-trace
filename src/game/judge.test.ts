@@ -84,6 +84,15 @@ describe('judgeStroke accepts', () => {
     }
   });
 
+  it('a trace that goes all the way along the stroke and then comes back to the start', () => {
+    // 先に正しい向きで最後まで辿ってある。位置だけで往復を見分けると、鉤の形の画の正しい跡まで外れるので、通す
+    for (const c of longStrokes) {
+      const there = c.stroke.points;
+      const trace = [...there, ...[...there].reverse()];
+      expect(judgeStroke(trace, c.stroke), label(c)).toEqual({ ok: true });
+    }
+  });
+
   it('a small tap near the dakuten and the handakuten', () => {
     expect(shortStrokes.length).toBe(7);
     for (const c of shortStrokes) {

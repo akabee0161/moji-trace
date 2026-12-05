@@ -101,7 +101,9 @@ export function judgeStroke(trace: Point[], stroke: Stroke): Judge {
   }
 
   // (d) 向きが逆でない: 跡の終わりが、始めよりお手本の線の先にある（弧の長さで比べる。
-  //     鉤のように戻る画は、端点どうしの距離では向きが決まらない）
+  //     鉤のように戻る画は、端点どうしの距離では向きが決まらない）。
+  //     最後まで辿って始めに戻る往復は通す: 先に正しい向きで辿ってあり、害が小さい。位置だけで往復を見分けると、
+  //     鉤の形の画（う の 1 画目など）で、折り返しの跡が手前の線に寄って測られ、正しい跡まで外れる（試して、40 回中 7 回）
   const positions = projected.map((p) => p.s);
   if ((positions.at(-1) as number) < (positions[0] as number)) {
     return { ok: false, reason: 'reverse' };

@@ -214,6 +214,8 @@ export function startGame(root: HTMLElement, deps: GameDeps): void {
     };
   };
 
+  const inBox = (p: Point) => p.x >= 0 && p.x <= BOX && p.y >= 0 && p.y <= BOX;
+
   const clearTrail = () => {
     activeId = null;
     trace = [];
@@ -286,7 +288,8 @@ export function startGame(root: HTMLElement, deps: GameDeps): void {
     const p = toBox(e);
     if (!p) return;
     activeId = e.pointerId;
-    trace = [p];
+    // 枠の外（絵の上など）から始めた指は、枠の中へ入った点から跡を取る。外の点を判定に渡すと、正しくなぞっても外れる
+    trace = inBox(p) ? [p] : [];
     stage.classList.add('tracing');
     try {
       stage.setPointerCapture?.(e.pointerId);
@@ -301,7 +304,7 @@ export function startGame(root: HTMLElement, deps: GameDeps): void {
     const events = e.getCoalescedEvents?.() ?? [];
     for (const ev of events.length > 0 ? events : [e]) {
       const p = toBox(ev);
-      if (p) trace.push(p);
+      if (p && inBox(p)) trace.push(p);
     }
     trail.setAttribute('points', pointsAttr(trace));
   });
@@ -309,9 +312,14 @@ export function startGame(root: HTMLElement, deps: GameDeps): void {
   stage.addEventListener('pointerup', (e) => {
     if (e.pointerId !== activeId) return;
     const p = toBox(e);
-    if (p) trace.push(p);
+    if (p && inBox(p)) trace.push(p);
     activeId = null;
     release();
+    // 枠の中に一度も入らなかった指（ほかの場所を触っただけ）は、何も起こさない
+    if (trace.length === 0) {
+      clearTrail();
+      return;
+    }
     judgeTrace();
   });
 
