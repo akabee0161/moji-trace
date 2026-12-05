@@ -32,8 +32,8 @@ export type GameDeps = {
 export const NEXT_GAP_MS = 500;
 /** 外れた跡が消えるまでの時間（style.css の .trail-ghost の動きと合わせる） */
 const GHOST_MS = 350;
-/** 書き始めの印の丸の半径（枠の単位）。枠が 250px なら直径 48px 前後（44px 以上） */
-const MARK_RADIUS = 11;
+/** 書き始めの印の丸の半径（枠の単位）。枠が 250px なら直径 30px 前後（依頼者が 12-05 に 6.5 で決めた。11 は字に対して大きすぎた） */
+const MARK_RADIUS = 6.5;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

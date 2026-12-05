@@ -171,7 +171,7 @@
   }
 }
 
-/* 書き始めの印: 大きな丸（番号）と、進む向きの矢印。揺れるのは .guide（共通の .wiggle は px で動く。この枠は
+/* 書き始めの印: 丸（番号）と、進む向きの矢印。揺れるのは .guide（共通の .wiggle は px で動く。この枠は
    109 の単位なので、動きを小さくする） */
 .guide-circle {
   fill: var(--mark);
@@ -188,7 +188,7 @@
 
 .guide-number {
   fill: #ffffff;
-  font-size: 14px;
+  font-size: 8.3px;
   font-weight: 800;
   font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Noto Sans JP", system-ui,
     sans-serif;
