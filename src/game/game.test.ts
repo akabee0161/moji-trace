@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AudioPlayer } from '../common/audio';
 import { EXIT_HOLD_MS } from '../common/exit-button';
 import { ROUND_SIZE } from '../common/progress';
@@ -98,7 +98,7 @@ describe('startGame', () => {
   let root: HTMLElement;
   let fake: ReturnType<typeof fakeAudio>;
   let audio: AudioPlayer;
-  let onExit: ReturnType<typeof vi.fn>;
+  let onExit: Mock<() => void>;
   let seed: number;
 
   const box = () => root.querySelector<HTMLElement>('.trace-box') as HTMLElement;
