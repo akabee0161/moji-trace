@@ -1,5 +1,5 @@
 // KanjiVG（CC BY-SA 3.0）の SVG を、折れ線の筆順データ（src/game/strokes.json）に変える。
-// ネットワークを使わない。SVG は、先に gh api で取って、フォルダに置いておく（README の「筆順データ」）。
+// ネットワークを使わない。SVG は、先に gh api で取って、フォルダに置いておく（`docs/strokes.md`）。
 //
 //   node scripts/build-strokes.mjs <SVG のフォルダ> <KanjiVG のコミット> [出力先]
 //
