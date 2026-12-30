@@ -2,6 +2,8 @@
 
 もじなぞり（moji-trace）で作業する際の指針。
 
+作り方の詳しい説明と注意は `docs/development.md`。
+
 ## ブランチとプレビュー
 
 - 機能ブランチから `develop` への PR を最初に作る。`develop` にマージすると、Cloudflare Access の受付の後ろに確認用のプレビューが固定の URL に自動で上がる（`.github/workflows/preview.yml`）
@@ -49,7 +51,7 @@
 - `src/game/strokes.json` は、KanjiVG（コミット `9b39713b8901dbd8ac7fc69d27935168e3e44553`）の 16 字を、折れ線に変換したもの。KanjiVG は CC BY-SA 3.0（帰属表示と、改変したものを同じ条件で配ること）
 - **筆順データは、ankardo の共通素材（`shared-assets/chiiku/`）に入れない**。CC BY-SA の加工物を、使わないゲームに配らないため。このゲームのリポジトリだけに置く
 - クレジットは 3 行（`VOICEVOX:ずんだもん`・`筆順: KanjiVG（CC BY-SA 3.0）`・詳細ページ `public/credits.html` へのリンク）。鳴き声は使わない（`copy-assets.sh chiiku . --no-cry`）
-- 取り込みは `scripts/build-strokes.mjs`（スクリプトはネットワークを使わない。16 字の SVG は `gh api` で取る。手順は README）
+- 取り込みは `scripts/build-strokes.mjs`（スクリプトはネットワークを使わない。16 字の SVG は `gh api` で取る。手順は `docs/strokes.md`）
 
 ### 判定の数値
 
